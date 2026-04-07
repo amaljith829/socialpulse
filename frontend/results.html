@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SocialPulse — Results</title>
+<style>
+:root {
+  --sp-bg:       #EEF1F5;
+  --sp-surface:  #E1E6EE;
+  --sp-surface2: #D2D9E5;
+  --sp-border:   #BDC5D4;
+  --sp-text:     #2A3245;
+  --sp-muted:    #525F72;
+  --sp-hint:     #6B7A8D;
+  --sp-accent:   #3D5E94;
+  --sp-pos:      #5DCAA5;
+  --sp-neg:      #E28080;
+  --sp-neu:      #A0AABB;
+  --sp-pos-bg:   #D4EEED;
+  --sp-pos-text: #085041;
+  --sp-neg-bg:   #F9E0E0;
+  --sp-neg-text: #791F1F;
+  --sp-neu-bg:   #E4E8EF;
+  --sp-neu-text: #3A4558;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--sp-bg);
+  color: var(--sp-text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── Header ── */
+header {
+  background: var(--sp-surface);
+  border-bottom: 0.5px solid var(--sp-border);
+  padding: 16px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+h1 { font-size: 1.25rem; font-weight: 500; color: var(--sp-text); letter-spacing: -0.01em; }
+h1 span { color: var(--sp-accent); }
+.product-tag {
+  font-size: 13px;
+  color: var(--sp-muted);
+  background: var(--sp-surface2);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 20px;
+  padding: 3px 12px;
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.result-count {
+  font-size: 12px;
+  color: var(--sp-hint);
+  margin-left: auto;
+}
+.btn-back {
+  font-size: 13px;
+  color: var(--sp-accent);
+  background: none;
+  border: 0.5px solid var(--sp-accent);
+  border-radius: 8px;
+  padding: 5px 14px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-block;
+}
+.btn-back:hover { opacity: 0.8; }
+
+/* ── Layout ── */
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .page { grid-template-columns: 1fr; }
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  position: sticky;
+  top: 76px;
+}
+.filter-card {
+  background: var(--sp-surface);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.filter-title {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--sp-hint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 10px;
+}
+.filter-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.filter-group:last-child { margin-bottom: 0; }
+.filter-group-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--sp-hint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+.filter-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 0.5px solid transparent;
+  font-family: inherit;
+  transition: background 0.1s;
+  text-align: left;
+  width: 100%;
+  background: transparent;
+  color: var(--sp-muted);
+}
+.filter-chip:hover { background: var(--sp-surface2); }
+.filter-chip.active { background: var(--sp-accent); color: #fff; border-color: var(--sp-accent); }
+.filter-chip .chip-count {
+  margin-left: auto;
+  font-size: 10px;
+  opacity: 0.7;
+  background: rgba(0,0,0,0.08);
+  border-radius: 10px;
+  padding: 0 5px;
+}
+.filter-chip.active .chip-count { background: rgba(255,255,255,0.25); opacity: 1; }
+
+/* Platform dot colours */
+.dot-reddit     { background: var(--sp-neg); }
+.dot-wordpress  { background: var(--sp-accent); }
+.dot-shopify    { background: var(--sp-pos); }
+.dot-hackernews { background: #D96B1A; }
+.dot-appstore   { background: var(--sp-accent); }
+.dot-web        { background: var(--sp-neu); }
+.plat-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── Stats strip ── */
+.stats-strip {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.stat-pill {
+  background: var(--sp-surface);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 12px;
+  color: var(--sp-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.stat-pill strong { font-size: 20px; color: var(--sp-text); font-weight: 600; line-height: 1.2; }
+
+/* ── Results list ── */
+.results-col { min-width: 0; }
+.results-list { display: flex; flex-direction: column; gap: 10px; }
+
+/* ── Card ── */
+.card {
+  background: var(--sp-surface);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  transition: box-shadow 0.12s;
+}
+.card:hover { box-shadow: 0 2px 12px rgba(42,50,69,0.07); }
+.card.hidden { display: none; }
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.badge-reddit      { background: var(--sp-neg-bg);           color: var(--sp-neg-text); }
+.badge-wordpress   { background: rgba(74,111,165,0.13);      color: var(--sp-accent);   }
+.badge-shopify     { background: var(--sp-pos-bg);           color: var(--sp-pos-text); }
+.badge-web         { background: var(--sp-neu-bg);           color: var(--sp-neu-text); }
+.badge-hackernews  { background: #FFF0E6;                    color: #7A3B10; }
+.badge-appstore    { background: rgba(61,94,148,0.10);       color: var(--sp-accent);   }
+.badge-complaint              { background: var(--sp-neg-bg);      color: var(--sp-neg-text); }
+.badge-support_query          { background: var(--sp-neu-bg);      color: var(--sp-neu-text); }
+.badge-recommendation_request { background: var(--sp-pos-bg);      color: var(--sp-pos-text); }
+.badge-feature_comparison     { background: rgba(74,111,165,0.12); color: var(--sp-accent);   }
+.badge-general_discussion     { background: var(--sp-surface2);    color: var(--sp-muted);
+                                 border: 0.5px solid var(--sp-border); }
+.badge-open { background: var(--sp-neu-bg); color: var(--sp-neu-text); border: 0.5px solid var(--sp-border); }
+
+.score-pill {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--sp-hint);
+}
+
+.subreddit-pill {
+  font-size: 11px;
+  color: var(--sp-accent);
+  background: var(--sp-surface2);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 20px;
+  padding: 2px 9px;
+  font-weight: 500;
+}
+
+.score-bar {
+  height: 4px;
+  border-radius: 20px;
+  background: var(--sp-surface2);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.score-bar-fill { height: 100%; border-radius: 20px; }
+.score-high { background: var(--sp-pos); }
+.score-med  { background: var(--sp-neu); }
+.score-low  { background: var(--sp-neg); }
+
+.card-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+.card-title a { color: var(--sp-text); text-decoration: none; }
+.card-title a:hover { color: var(--sp-accent); text-decoration: underline; }
+
+.card-summary { font-size: 13px; color: var(--sp-muted); font-style: italic; margin: 6px 0; }
+.card-body { font-size: 13px; color: var(--sp-muted); margin: 4px 0 8px; }
+
+.engagement {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--sp-hint);
+  flex-wrap: wrap;
+}
+
+/* ── Response section ── */
+.response-section { margin-top: 12px; }
+.response-textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 10px 12px;
+  font-size: 13px;
+  background: var(--sp-surface2);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 10px;
+  resize: vertical;
+  font-family: inherit;
+  color: var(--sp-text);
+  line-height: 1.6;
+  margin-top: 8px;
+}
+.response-actions { display: flex; gap: 8px; margin-top: 6px; }
+
+/* ── Tracking ── */
+.tracking-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--sp-border);
+  flex-wrap: wrap;
+}
+.status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.status-dot.pending   { background: var(--sp-hint); }
+.status-dot.responded { background: var(--sp-pos); }
+.status-dot.dismissed { background: var(--sp-neg); }
+.track-label { font-size: 12px; color: var(--sp-hint); }
+.track-btn {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  border: 0.5px solid var(--sp-border);
+  cursor: pointer;
+  font-family: inherit;
+  background: var(--sp-surface2);
+  color: var(--sp-muted);
+}
+.track-btn:hover { opacity: 0.8; }
+.track-btn.active-responded { background: var(--sp-pos-bg); color: var(--sp-pos-text); border-color: var(--sp-pos); }
+.track-btn.active-dismissed { background: var(--sp-neg-bg); color: var(--sp-neg-text); border-color: var(--sp-neg); }
+.track-notes-btn { margin-left: auto; font-size: 11px; color: var(--sp-hint); background: none; border: none; cursor: pointer; font-family: inherit; padding: 2px 6px; }
+.track-notes-btn:hover { color: var(--sp-accent); }
+.tracking-notes { margin-top: 8px; display: none; }
+
+/* ── Buttons ── */
+.btn {
+  padding: 7px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  transition: opacity 0.12s;
+}
+.btn-primary { background: var(--sp-accent); color: #fff; }
+.btn-primary:hover { opacity: 0.85; }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-outline {
+  background: transparent;
+  border: 0.5px solid var(--sp-accent);
+  color: var(--sp-accent);
+}
+.btn-outline:hover { opacity: 0.85; }
+
+/* ── Empty / error ── */
+.empty-state { text-align: center; padding: 80px 20px; color: var(--sp-hint); }
+.empty-state a { color: var(--sp-accent); }
+@keyframes bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40%           { transform: translateY(-7px); opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>Social<span>Pulse</span></h1>
+    <span class="product-tag" id="productTag">Loading…</span>
+    <span class="result-count" id="resultCount"></span>
+    <a href="index.html" class="btn-back">&#8592; New search</a>
+  </div>
+</header>
+
+<div class="page">
+  <!-- ── Sidebar filters ── -->
+  <aside class="sidebar" id="sidebar" style="display:none;">
+    <div class="filter-card">
+      <div class="filter-title">Filters</div>
+
+      <div class="filter-group">
+        <div class="filter-group-label">By intent</div>
+        <div id="intentFilters"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-group-label">By source</div>
+        <div id="platformFilters"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-group-label">By status</div>
+        <div id="statusFilters"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main results ── -->
+  <div class="results-col">
+    <div class="stats-strip" id="statsStrip" style="display:none;"></div>
+    <div class="results-list" id="resultsList">
+      <div class="empty-state">Loading results…</div>
+    </div>
+    <div id="showMoreWrap" style="text-align:center;margin-top:16px;"></div>
+  </div>
+</div>
+
+<script>
+const API_BASE = 'http://localhost:5000';
+
+const INTENT_LABELS = {
+  support_query: 'Support Query',
+  recommendation_request: 'Recommendation',
+  complaint: 'Complaint',
+  feature_comparison: 'Comparison',
+  general_discussion: 'Discussion',
+};
+
+let _results = [];
+let _product = {};
+let _activeIntent = 'all';
+let _activePlatform = 'all';
+let _activeStatus = 'all';
+const PAGE_SIZE = 20;
+let _showing = PAGE_SIZE;
+
+// ── Tracking ──────────────────────────────────────────────────
+function _trackKey(url) { return 'sp_track_' + btoa(encodeURIComponent(url)).slice(0, 40); }
+function loadTracking(url) {
+  try { return JSON.parse(localStorage.getItem(_trackKey(url))) || {status:'pending', note:''}; }
+  catch { return {status:'pending', note:''}; }
+}
+function saveTracking(url, data) {
+  try { localStorage.setItem(_trackKey(url), JSON.stringify(data)); } catch {}
+}
+function trackSet(idx, status) {
+  const r = _results[idx];
+  const data = loadTracking(r.url);
+  data.status = status;
+  saveTracking(r.url, data);
+  _refreshTrackingBar(idx, status);
+  applyAllFilters();
+  buildSidebar();
+}
+function _refreshTrackingBar(idx, status) {
+  const dot  = document.getElementById(`tdot-${idx}`);
+  const btnR = document.getElementById(`tbtn-r-${idx}`);
+  const btnD = document.getElementById(`tbtn-d-${idx}`);
+  const btnReset = document.getElementById(`tbtn-reset-${idx}`);
+  if (!dot) return;
+  dot.className = `status-dot ${status}`;
+  btnR.className = `track-btn${status === 'responded' ? ' active-responded' : ''}`;
+  btnD.className = `track-btn${status === 'dismissed' ? ' active-dismissed' : ''}`;
+  if (btnReset) btnReset.style.display = status !== 'pending' ? '' : 'none';
+}
+function toggleNotes(idx) {
+  const el = document.getElementById(`tnotes-${idx}`);
+  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+function saveNote(idx) {
+  const r = _results[idx];
+  const ta = document.getElementById(`tnote-text-${idx}`);
+  if (!ta) return;
+  const data = loadTracking(r.url);
+  data.note = ta.value;
+  saveTracking(r.url, data);
+  const btn = document.getElementById(`tnote-save-${idx}`);
+  if (btn) { btn.textContent = 'Saved!'; setTimeout(() => btn.textContent = 'Save note', 1500); }
+}
+
+// ── Score helpers ─────────────────────────────────────────────
+function scoreClass(s) { return s >= 0.65 ? 'score-high' : s >= 0.4 ? 'score-med' : 'score-low'; }
+
+function engHtml(eng) {
+  const parts = [];
+  if ((eng.upvotes||0) > 0)  parts.push(`<span>&#9650; ${eng.upvotes.toLocaleString()} upvotes</span>`);
+  if ((eng.comments||0) > 0) parts.push(`<span>&#128172; ${eng.comments.toLocaleString()} comments</span>`);
+  if ((eng.views||0) > 0)    parts.push(`<span>&#128065; ${eng.views.toLocaleString()} views</span>`);
+  return parts.length ? `<div class="engagement">${parts.join('')}</div>` : '';
+}
+
+// ── Sidebar ───────────────────────────────────────────────────
+function buildSidebar() {
+  const intentCounts = {};
+  const platCounts = {};
+  const statusCounts = {pending:0, responded:0, dismissed:0};
+
+  _results.forEach(r => {
+    const intent = r.intent || 'general_discussion';
+    const plat = r.platform || 'web';
+    intentCounts[intent] = (intentCounts[intent]||0) + 1;
+    platCounts[plat] = (platCounts[plat]||0) + 1;
+    const s = loadTracking(r.url).status || 'pending';
+    statusCounts[s] = (statusCounts[s]||0) + 1;
+  });
+
+  function chips(items, activeVal, dim) {
+    return items.map(([val, label, count, dotClass]) => {
+      const active = activeVal === val ? ' active' : '';
+      const dot = dotClass ? `<span class="plat-dot ${dotClass}"></span>` : '';
+      return `<button class="filter-chip${active}" onclick="applyFilter('${dim}','${val}')">${dot}${label}<span class="chip-count">${count}</span></button>`;
+    }).join('');
+  }
+
+  const intentItems = [['all','All intents',_results.length,'']]
+    .concat(Object.entries(intentCounts).sort((a,b)=>b[1]-a[1]).map(([k,v]) => [k, INTENT_LABELS[k]||k.replace(/_/g,' '), v, '']));
+
+  const platItems = [['all','All sources',_results.length,'']]
+    .concat(Object.entries(platCounts).sort((a,b)=>b[1]-a[1]).map(([k,v]) => [k, k.charAt(0).toUpperCase()+k.slice(1), v, `dot-${k}`]));
+
+  const statusItems = [['all','All',_results.length,'']];
+  [['pending','Pending'],['responded','Responded'],['dismissed','Dismissed']].forEach(([s,l]) => {
+    if (statusCounts[s] > 0) statusItems.push([s, l, statusCounts[s], '']);
+  });
+
+  document.getElementById('intentFilters').innerHTML = chips(intentItems, _activeIntent, 'intent');
+  document.getElementById('platformFilters').innerHTML = chips(platItems, _activePlatform, 'platform');
+  document.getElementById('statusFilters').innerHTML = chips(statusItems, _activeStatus, 'status');
+  document.getElementById('sidebar').style.display = 'block';
+}
+
+function applyFilter(dim, value) {
+  if (dim === 'intent') _activeIntent = value;
+  else if (dim === 'platform') _activePlatform = value;
+  else if (dim === 'status') _activeStatus = value;
+  buildSidebar();
+  applyAllFilters();
+}
+
+function applyAllFilters() {
+  _results.forEach((r, idx) => {
+    const card = document.getElementById(`card-${idx}`);
+    if (!card) return;
+    const intentOk = _activeIntent === 'all' || (r.intent||'general_discussion') === _activeIntent;
+    const platOk   = _activePlatform === 'all' || (r.platform||'web') === _activePlatform;
+    const statusOk = _activeStatus === 'all' || (loadTracking(r.url).status||'pending') === _activeStatus;
+    const pageOk   = idx < _showing;
+    card.classList.toggle('hidden', !(intentOk && platOk && statusOk && pageOk));
+  });
+}
+
+// ── Stats strip ───────────────────────────────────────────────
+function buildStats() {
+  const complaints = _results.filter(r => r.intent === 'complaint').length;
+  const support    = _results.filter(r => r.intent === 'support_query').length;
+  const open       = _results.filter(r => r.metadata && (r.metadata.resolved === false || r.metadata.solved === false)).length;
+  const platforms  = [...new Set(_results.map(r => r.platform||'web'))].length;
+
+  document.getElementById('statsStrip').innerHTML = `
+    <div class="stat-pill"><strong>${_results.length}</strong>results found</div>
+    <div class="stat-pill"><strong>${complaints}</strong>complaints</div>
+    <div class="stat-pill"><strong>${support}</strong>support queries</div>
+    <div class="stat-pill"><strong>${open}</strong>open / unresolved</div>
+    <div class="stat-pill"><strong>${platforms}</strong>sources</div>
+  `;
+  document.getElementById('statsStrip').style.display = 'flex';
+}
+
+// ── Card rendering ────────────────────────────────────────────
+function makeCard(r, idx) {
+  const platform = r.platform || 'web';
+  const score    = r.score || 0;
+  const pct      = Math.round(score * 100);
+  const sc       = scoreClass(score);
+  const intent   = r.intent || 'general_discussion';
+  const tracking = loadTracking(r.url);
+  const tStatus  = tracking.status || 'pending';
+  const tNote    = (tracking.note || '').replace(/"/g, '&quot;');
+
+  const subredditPill = (r.subreddit && platform === 'reddit')
+    ? `<span class="subreddit-pill">r/${r.subreddit}</span>` : '';
+  const wpPill = (platform === 'wordpress' && r.metadata && r.metadata.plugin_slug)
+    ? `<span class="subreddit-pill">${r.metadata.plugin_slug}</span>` : '';
+  const openBadge = r.metadata && (
+    (platform === 'wordpress' && r.metadata.resolved === false) ||
+    (platform === 'shopify'   && r.metadata.solved === false)
+  ) ? `<span class="badge badge-open">open</span>` : '';
+
+  const bodySnippet = r.body ? `<p class="card-body">${r.body.slice(0,200)}${r.body.length > 200 ? '…' : ''}</p>` : '';
+
+  return `
+    <div class="card" id="card-${idx}" data-platform="${platform}" data-intent="${intent}">
+      <div class="card-meta">
+        <span class="badge badge-${platform}">${platform}</span>
+        <span class="badge badge-${intent}">${intent.replace(/_/g,' ')}</span>
+        ${openBadge}${subredditPill}${wpPill}
+        <span class="score-pill">Score: ${score.toFixed(2)}</span>
+      </div>
+      <div class="score-bar"><div class="score-bar-fill ${sc}" style="width:${pct}%"></div></div>
+      <div class="card-title"><a href="${r.url}" target="_blank" rel="noopener">${r.title || r.url}</a></div>
+      ${r.summary ? `<p class="card-summary">${r.summary}</p>` : bodySnippet}
+      ${engHtml(r.engagement || {})}
+
+      <div class="response-section">
+        <button class="btn btn-outline" id="resp-btn-${idx}" style="font-size:12px;padding:5px 14px;" onclick="generateResponse(${idx})">Generate Response</button>
+        <div id="resp-area-${idx}" style="display:none;">
+          <textarea class="response-textarea" id="resp-text-${idx}" readonly></textarea>
+          <div class="response-actions">
+            <button class="btn btn-outline" style="font-size:12px;padding:5px 14px;" onclick="copyResponse(${idx})">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tracking-bar">
+        <span class="status-dot ${tStatus}" id="tdot-${idx}"></span>
+        <span class="track-label">Status:</span>
+        <button id="tbtn-r-${idx}" class="track-btn${tStatus==='responded'?' active-responded':''}" onclick="trackSet(${idx},'responded')">&#10003; Responded</button>
+        <button id="tbtn-d-${idx}" class="track-btn${tStatus==='dismissed'?' active-dismissed':''}" onclick="trackSet(${idx},'dismissed')">&#x2715; Dismiss</button>
+        <button id="tbtn-reset-${idx}" class="track-btn" onclick="trackSet(${idx},'pending')" style="opacity:0.6;display:${tStatus!=='pending'?'':'none'}">&#x21A9; Reset</button>
+        <button class="track-notes-btn" onclick="toggleNotes(${idx})">&#128221; Notes</button>
+      </div>
+      <div class="tracking-notes" id="tnotes-${idx}">
+        <textarea class="response-textarea" id="tnote-text-${idx}" placeholder="Add a private note…" style="min-height:52px;">${tNote}</textarea>
+        <button class="btn btn-outline" style="font-size:11px;padding:3px 10px;margin-top:5px;" id="tnote-save-${idx}" onclick="saveNote(${idx})">Save note</button>
+      </div>
+    </div>`;
+}
+
+function renderAll() {
+  const list = document.getElementById('resultsList');
+  list.innerHTML = _results.map((r, i) => makeCard(r, i)).join('');
+  applyAllFilters();
+
+  const wrap = document.getElementById('showMoreWrap');
+  if (_results.length > PAGE_SIZE) {
+    wrap.innerHTML = `<button class="btn btn-outline" onclick="showMore()">Show more (${_results.length - _showing} remaining)</button>`;
+  } else {
+    wrap.innerHTML = '';
+  }
+}
+
+function showMore() {
+  _showing = Math.min(_showing + PAGE_SIZE, _results.length);
+  applyAllFilters();
+  const remaining = _results.length - _showing;
+  const wrap = document.getElementById('showMoreWrap');
+  wrap.innerHTML = remaining > 0
+    ? `<button class="btn btn-outline" onclick="showMore()">Show more (${remaining} remaining)</button>`
+    : '';
+}
+
+// ── Response generation ───────────────────────────────────────
+async function generateResponse(idx) {
+  const r = _results[idx];
+  const btn = document.getElementById(`resp-btn-${idx}`);
+  const area = document.getElementById(`resp-area-${idx}`);
+  const txt = document.getElementById(`resp-text-${idx}`);
+  btn.disabled = true;
+  btn.textContent = 'Generating…';
+  try {
+    const resp = await fetch(`${API_BASE}/respond`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({result: r, product: _product}),
+    });
+    const data = await resp.json();
+    txt.value = data.response_draft || data.error || 'No response generated.';
+    area.style.display = 'block';
+    btn.textContent = 'Regenerate';
+  } catch (e) {
+    txt.value = `Error: ${e.message}`;
+    area.style.display = 'block';
+    btn.textContent = 'Retry';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function copyResponse(idx) {
+  const txt = document.getElementById(`resp-text-${idx}`);
+  txt.select();
+  document.execCommand('copy');
+  const btn = document.querySelector(`#card-${idx} .response-actions .btn`);
+  const orig = btn.textContent;
+  btn.textContent = 'Copied!';
+  setTimeout(() => btn.textContent = orig, 2000);
+}
+
+// ── Boot ──────────────────────────────────────────────────────
+function renderData(raw) {
+  const data = JSON.parse(raw);
+  _results = data.results || [];
+  _product = data.product || {};
+
+  document.title = `SocialPulse — ${_product.name || 'Results'}`;
+  document.getElementById('productTag').textContent = _product.name || 'Results';
+  document.getElementById('resultCount').textContent = `${_results.length} result${_results.length !== 1 ? 's' : ''}`;
+
+  buildStats();
+  buildSidebar();
+  renderAll();
+}
+
+function boot() {
+  const isLoading = new URLSearchParams(location.search).get('loading');
+
+  // If opened with ?loading=1, poll localStorage until index.html writes the data
+  if (isLoading) {
+    document.getElementById('resultsList').innerHTML = `
+      <div class="empty-state" id="loadingState">
+        <div style="display:inline-flex;gap:6px;margin-bottom:14px;">
+          <span style="width:8px;height:8px;border-radius:50%;background:var(--sp-accent);animation:bounce 0.9s ease-in-out infinite;display:inline-block;"></span>
+          <span style="width:8px;height:8px;border-radius:50%;background:var(--sp-accent);animation:bounce 0.9s ease-in-out 0.15s infinite;display:inline-block;"></span>
+          <span style="width:8px;height:8px;border-radius:50%;background:var(--sp-accent);animation:bounce 0.9s ease-in-out 0.3s infinite;display:inline-block;"></span>
+        </div>
+        <p>Analysing… results will appear here automatically.</p>
+      </div>`;
+
+    const poll = setInterval(() => {
+      const raw = localStorage.getItem('sp_results');
+      if (raw) {
+        clearInterval(poll);
+        renderData(raw);
+      }
+    }, 400);
+
+    // Give up after 3 minutes
+    setTimeout(() => {
+      clearInterval(poll);
+      const state = document.getElementById('loadingState');
+      if (state) state.innerHTML = `<p>Timed out. <a href="index.html">Go back and try again</a>.</p>`;
+    }, 180000);
+    return;
+  }
+
+  // Normal load (e.g. refreshed tab)
+  const raw = localStorage.getItem('sp_results');
+  if (!raw) {
+    document.getElementById('resultsList').innerHTML = `
+      <div class="empty-state">No results found. <a href="index.html">Run a new search</a>.</div>`;
+    return;
+  }
+  renderData(raw);
+}
+
+boot();
+</script>
+</body>
+</html>

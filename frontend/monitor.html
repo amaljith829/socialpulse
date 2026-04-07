@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SocialPulse — Monitor</title>
+<style>
+:root {
+  --sp-bg:       #EEF1F5;
+  --sp-surface:  #E1E6EE;
+  --sp-surface2: #D2D9E5;
+  --sp-border:   #BDC5D4;
+  --sp-text:     #2A3245;
+  --sp-muted:    #525F72;
+  --sp-hint:     #6B7A8D;
+  --sp-accent:   #3D5E94;
+  --sp-pos:      #5DCAA5;
+  --sp-neg:      #E28080;
+  --sp-neu:      #A0AABB;
+  --sp-pos-bg:   #D4EEED;
+  --sp-pos-text: #085041;
+  --sp-neg-bg:   #F9E0E0;
+  --sp-neg-text: #791F1F;
+  --sp-neu-bg:   #E4E8EF;
+  --sp-neu-text: #3A4558;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--sp-bg);
+  color: var(--sp-text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── Header ── */
+header {
+  background: var(--sp-surface);
+  border-bottom: 0.5px solid var(--sp-border);
+  padding: 16px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+h1 { font-size: 1.25rem; font-weight: 500; letter-spacing: -0.01em; }
+h1 span { color: var(--sp-accent); }
+.page-title { font-size: 13px; color: var(--sp-hint); }
+.btn-back {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--sp-accent);
+  background: none;
+  border: 0.5px solid var(--sp-accent);
+  border-radius: 8px;
+  padding: 5px 14px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 500;
+  text-decoration: none;
+}
+.btn-back:hover { opacity: 0.8; }
+
+/* ── Page ── */
+.page { max-width: 900px; margin: 0 auto; padding: 28px 24px 60px; }
+
+/* ── Status hero ── */
+.status-hero {
+  background: var(--sp-surface);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.status-icon { font-size: 40px; line-height: 1; }
+.status-text h2 { font-size: 1.1rem; font-weight: 500; margin-bottom: 3px; }
+.status-text p { font-size: 13px; color: var(--sp-muted); }
+.status-badge {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 16px;
+  border-radius: 20px;
+}
+.status-badge.active   { background: var(--sp-pos-bg); color: var(--sp-pos-text); }
+.status-badge.inactive { background: var(--sp-neu-bg); color: var(--sp-hint); }
+
+/* ── Stats row ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+@media (max-width: 600px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+.stat-card {
+  background: var(--sp-surface);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.stat-card .value { font-size: 28px; font-weight: 600; color: var(--sp-text); line-height: 1; margin-bottom: 4px; }
+.stat-card .label { font-size: 11px; color: var(--sp-hint); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; }
+
+/* ── Section card ── */
+.section-card {
+  background: var(--sp-surface);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--sp-hint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+}
+
+/* ── Form ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1 / -1; }
+label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--sp-hint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+input, select, textarea {
+  padding: 9px 12px;
+  background: var(--sp-surface2);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--sp-text);
+  width: 100%;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--sp-accent); }
+input::placeholder, textarea::placeholder { color: var(--sp-hint); }
+textarea { min-height: 72px; resize: vertical; }
+
+/* ── Buttons ── */
+.btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.btn {
+  padding: 9px 22px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  transition: opacity 0.12s;
+}
+.btn-primary { background: var(--sp-accent); color: #fff; }
+.btn-primary:hover { opacity: 0.85; }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-outline { background: transparent; border: 0.5px solid var(--sp-accent); color: var(--sp-accent); }
+.btn-outline:hover { opacity: 0.85; }
+.btn-ghost { background: transparent; border: 0.5px solid var(--sp-border); color: var(--sp-muted); }
+.btn-ghost:hover { background: var(--sp-surface2); }
+.btn-danger { background: transparent; border: 0.5px solid var(--sp-neg); color: var(--sp-neg-text); }
+.btn-danger:hover { opacity: 0.85; }
+
+/* ── Schedule info row ── */
+.info-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 0.5px solid var(--sp-border);
+  margin-bottom: 14px;
+}
+.info-item { font-size: 12px; color: var(--sp-muted); display: flex; flex-direction: column; gap: 2px; }
+.info-item strong { font-size: 13px; color: var(--sp-text); font-weight: 500; }
+
+/* ── Alert list ── */
+.alert-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.alert-empty { text-align: center; padding: 32px; color: var(--sp-hint); font-size: 13px; }
+.alert-item {
+  border: 0.5px solid var(--sp-border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.alert-item-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--sp-surface2);
+  flex-wrap: wrap;
+}
+.alert-time { font-size: 12px; color: var(--sp-hint); }
+.alert-product { font-size: 13px; font-weight: 500; color: var(--sp-text); }
+.alert-count {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--sp-pos-bg);
+  color: var(--sp-pos-text);
+  border-radius: 20px;
+  padding: 2px 10px;
+}
+.alert-results { padding: 10px 16px; display: flex; flex-direction: column; gap: 6px; }
+.alert-result-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--sp-muted);
+  padding: 4px 0;
+  border-top: 0.5px solid var(--sp-border);
+}
+.alert-result-row:first-child { border-top: none; }
+.alert-result-row a { color: var(--sp-accent); text-decoration: none; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alert-result-row a:hover { text-decoration: underline; }
+
+.badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+.badge-reddit     { background: var(--sp-neg-bg); color: var(--sp-neg-text); }
+.badge-wordpress  { background: rgba(74,111,165,0.13); color: var(--sp-accent); }
+.badge-shopify    { background: var(--sp-pos-bg); color: var(--sp-pos-text); }
+.badge-hackernews { background: #FFF0E6; color: #7A3B10; }
+.badge-appstore   { background: rgba(61,94,148,0.10); color: var(--sp-accent); }
+.badge-web        { background: var(--sp-neu-bg); color: var(--sp-neu-text); }
+
+/* ── Pulse animation ── */
+.pulse-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--sp-pos);
+  display: inline-block;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.75); }
+}
+.inactive-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--sp-neu);
+  display: inline-block;
+}
+
+/* ── Last updated ── */
+.last-updated { font-size: 11px; color: var(--sp-hint); text-align: right; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>Social<span>Pulse</span></h1>
+    <span class="page-title">/ Scheduled Monitoring</span>
+    <a href="/" class="btn-back">&#8592; Back to search</a>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- ── Status hero ── -->
+  <div class="status-hero" id="statusHero">
+    <div class="status-icon">&#128337;</div>
+    <div class="status-text">
+      <h2 id="heroTitle">Loading…</h2>
+      <p id="heroSubtitle"></p>
+    </div>
+    <span class="status-badge inactive" id="heroBadge">Inactive</span>
+  </div>
+
+  <!-- ── Stats ── -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="value" id="statSeen">—</div>
+      <div class="label">URLs Tracked</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" id="statAlerts">—</div>
+      <div class="label">Total Alerts</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" id="statInterval">—</div>
+      <div class="label">Check Interval</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" id="statNext">—</div>
+      <div class="label">Next Run</div>
+    </div>
+  </div>
+
+  <!-- ── Configure ── -->
+  <div class="section-card">
+    <div class="section-title">Configure Schedule</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Product / URL to monitor</label>
+        <textarea id="monitorInput" placeholder="Paste a product URL or description — same as you'd enter on the search page&#10;e.g. https://www.webtoffee.com/product/woocommerce-import-export-suite/"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Check every</label>
+        <select id="monitorInterval">
+          <option value="1">1 hour</option>
+          <option value="3">3 hours</option>
+          <option value="6" selected>6 hours</option>
+          <option value="12">12 hours</option>
+          <option value="24">24 hours</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Slack webhook URL (optional)</label>
+        <input type="url" id="monitorSlack" placeholder="https://hooks.slack.com/services/…" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="monitorEnable()">Enable monitoring</button>
+      <button class="btn btn-outline" id="runNowBtn" onclick="monitorRunNow()">Run now</button>
+      <button class="btn btn-danger" onclick="monitorStop()">Stop</button>
+      <button class="btn btn-ghost" onclick="monitorResetSeen()">Reset seen URLs</button>
+    </div>
+  </div>
+
+  <!-- ── Alert history ── -->
+  <div class="section-card">
+    <div class="alert-header">
+      <div class="section-title" style="margin-bottom:0;">Recent Alerts</div>
+      <button class="btn btn-ghost" style="padding:5px 12px;font-size:12px;" onclick="clearAlerts()">Clear all</button>
+    </div>
+    <div id="alertItems"><div class="alert-empty">No alerts yet — run a scan to get started.</div></div>
+    <p class="last-updated" id="lastUpdated"></p>
+  </div>
+
+</div>
+
+<script>
+const API_BASE = 'http://localhost:5000';
+let _refreshTimer = null;
+
+// ── Load status ───────────────────────────────────────────────
+async function loadStatus() {
+  try {
+    const r = await fetch(`${API_BASE}/monitor/status`);
+    const data = await r.json();
+
+    const active = data.active;
+    const badge  = document.getElementById('heroBadge');
+    const title  = document.getElementById('heroTitle');
+    const sub    = document.getElementById('heroSubtitle');
+
+    badge.textContent = active ? 'Active' : 'Inactive';
+    badge.className   = `status-badge ${active ? 'active' : 'inactive'}`;
+
+    if (active) {
+      const product  = (data.product_input || '').slice(0, 70);
+      const interval = (data.schedule || {}).interval_hours || '—';
+      title.innerHTML = `<span class="pulse-dot"></span>&nbsp; Monitoring active`;
+      sub.textContent = product;
+      document.getElementById('statInterval').textContent = `${interval}h`;
+      document.getElementById('statNext').textContent = data.next_run
+        ? formatTime(data.next_run) : '—';
+      // Pre-fill form
+      const inp = document.getElementById('monitorInput');
+      if (!inp.value.trim()) inp.value = data.product_input || '';
+      const iv = document.getElementById('monitorInterval');
+      if ((data.schedule || {}).interval_hours) iv.value = data.schedule.interval_hours;
+      const slack = document.getElementById('monitorSlack');
+      if (!slack.value.trim()) slack.value = (data.schedule || {}).slack_webhook || '';
+    } else {
+      title.innerHTML = `<span class="inactive-dot"></span>&nbsp; No schedule active`;
+      sub.textContent = 'Configure below and click Enable to start.';
+      document.getElementById('statInterval').textContent = '—';
+      document.getElementById('statNext').textContent = '—';
+    }
+
+    document.getElementById('statSeen').textContent = (data.seen_count || 0).toLocaleString();
+    document.getElementById('lastUpdated').textContent =
+      data.last_checked ? `Last scan: ${new Date(data.last_checked).toLocaleString()}` : '';
+  } catch {}
+}
+
+function formatTime(iso) {
+  const d = new Date(iso);
+  const now = new Date();
+  const diffMin = Math.round((d - now) / 60000);
+  if (diffMin < 60) return `in ${diffMin}m`;
+  return `in ${Math.round(diffMin/60)}h`;
+}
+
+// ── Load alerts ───────────────────────────────────────────────
+async function loadAlerts() {
+  try {
+    const r = await fetch(`${API_BASE}/alerts?limit=20`);
+    const data = await r.json();
+    const alerts = data.alerts || [];
+    const container = document.getElementById('alertItems');
+    document.getElementById('statAlerts').textContent = alerts.length;
+
+    if (alerts.length === 0) {
+      container.innerHTML = '<div class="alert-empty">No alerts yet — run a scan to get started.</div>';
+      return;
+    }
+
+    container.innerHTML = alerts.map(a => {
+      const time = new Date(a.timestamp).toLocaleString();
+      const rows = (a.results || []).slice(0, 5).map(r =>
+        `<div class="alert-result-row">
+          <span class="badge badge-${r.platform}">${r.platform}</span>
+          <a href="${r.url}" target="_blank" rel="noopener">${(r.title || r.url).slice(0, 90)}</a>
+          <span style="color:var(--sp-hint);font-size:11px;flex-shrink:0;">${r.score ? r.score.toFixed(2) : ''}</span>
+        </div>`
+      ).join('');
+      return `
+        <div class="alert-item">
+          <div class="alert-item-header">
+            <span class="alert-time">${time}</span>
+            <span class="alert-product">${a.product || ''}</span>
+            <span class="alert-count">+${a.new_count} new</span>
+          </div>
+          <div class="alert-results">${rows}</div>
+        </div>`;
+    }).join('');
+  } catch {}
+}
+
+// ── Actions ───────────────────────────────────────────────────
+async function monitorEnable() {
+  const input    = document.getElementById('monitorInput').value.trim();
+  const interval = parseInt(document.getElementById('monitorInterval').value);
+  const slack    = document.getElementById('monitorSlack').value.trim();
+  if (!input) { alert('Enter a product URL or description first.'); return; }
+  try {
+    const r = await fetch(`${API_BASE}/monitor/configure`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({input, interval_hours: interval, slack_webhook: slack || null}),
+    });
+    const data = await r.json();
+    if (data.ok) { refresh(); }
+    else alert(data.error || 'Failed to configure monitoring.');
+  } catch (e) { alert('Error: ' + e.message); }
+}
+
+async function monitorStop() {
+  if (!confirm('Stop the monitoring schedule?')) return;
+  try {
+    await fetch(`${API_BASE}/monitor/stop`, {method:'POST'});
+    refresh();
+  } catch (e) { alert('Error: ' + e.message); }
+}
+
+async function monitorRunNow() {
+  const input = document.getElementById('monitorInput').value.trim();
+  const btn = document.getElementById('runNowBtn');
+  btn.disabled = true;
+  btn.textContent = 'Running…';
+  try {
+    const r = await fetch(`${API_BASE}/monitor/run-now`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(input ? {input} : {}),
+    });
+    const data = await r.json();
+    btn.textContent = data.ok ? 'Running in background…' : (data.error || 'Error');
+    setTimeout(() => { btn.textContent = 'Run now'; btn.disabled = false; }, 4000);
+    setTimeout(refresh, 6000);
+  } catch (e) {
+    btn.textContent = 'Run now';
+    btn.disabled = false;
+  }
+}
+
+async function monitorResetSeen() {
+  if (!confirm('Clear all seen URLs? The next scan will treat every result as new.')) return;
+  try {
+    const r = await fetch(`${API_BASE}/monitor/reset-seen`, {method:'POST'});
+    const data = await r.json();
+    if (data.ok) { alert('Done — seen URLs cleared. Click Run now to trigger a fresh scan.'); refresh(); }
+    else alert(data.error || 'Error');
+  } catch (e) { alert('Error: ' + e.message); }
+}
+
+async function clearAlerts() {
+  if (!confirm('Clear all alert history?')) return;
+  try {
+    await fetch(`${API_BASE}/alerts`, {method:'DELETE'});
+    loadAlerts();
+  } catch {}
+}
+
+function refresh() {
+  loadStatus();
+  loadAlerts();
+}
+
+// Auto-refresh every 30s
+refresh();
+_refreshTimer = setInterval(refresh, 30000);
+</script>
+</body>
+</html>

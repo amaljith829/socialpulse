@@ -1,0 +1,35 @@
+# Environment / secrets
+.env
+*.env
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Node
+node_modules/
+
+# Claude / IDE
+.claude/settings.local.json
+
+# Playwright MCP logs
+.playwright-mcp/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# SocialPulse monitor state (runtime data, not for version control)
+data/monitor_state.json
+data/alerts.json

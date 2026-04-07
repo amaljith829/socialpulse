@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SocialPulse</title>
+<style>
+:root {
+  --sp-bg:       #EEF1F5;
+  --sp-surface:  #E1E6EE;
+  --sp-surface2: #D2D9E5;
+  --sp-border:   #BDC5D4;
+  --sp-text:     #2A3245;
+  --sp-muted:    #525F72;
+  --sp-hint:     #6B7A8D;
+  --sp-accent:   #3D5E94;
+  --sp-pos:      #5DCAA5;
+  --sp-neg:      #E28080;
+  --sp-neu:      #A0AABB;
+  --sp-pos-bg:   #D4EEED;
+  --sp-pos-text: #085041;
+  --sp-neg-bg:   #F9E0E0;
+  --sp-neg-text: #791F1F;
+  --sp-neu-bg:   #E4E8EF;
+  --sp-neu-text: #3A4558;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--sp-bg);
+  color: var(--sp-text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── Header ────────────────────────────────────────── */
+header {
+  background: var(--sp-surface);
+  border-bottom: 0.5px solid var(--sp-border);
+  padding: 18px 0;
+}
+
+.container { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+
+h1 { font-size: 1.45rem; font-weight: 500; color: var(--sp-text); letter-spacing: -0.01em; }
+h1 span { color: var(--sp-accent); }
+.tagline { font-size: 13px; color: var(--sp-hint); margin-top: 3px; letter-spacing: 0.01em; }
+
+/* ── Input panel ────────────────────────────────────── */
+.input-section {
+  background: var(--sp-surface);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 14px;
+  padding: 20px;
+  margin: 24px 0;
+}
+
+textarea {
+  width: 100%;
+  min-height: 88px;
+  padding: 10px 12px;
+  background: var(--sp-surface2);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--sp-text);
+  resize: vertical;
+  line-height: 1.6;
+}
+textarea::placeholder { color: var(--sp-hint); }
+textarea:focus { outline: none; border-color: var(--sp-accent); }
+
+/* ── Controls ───────────────────────────────────────── */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.mode-group {
+  display: flex;
+  background: var(--sp-surface2);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.mode-group input { display: none; }
+.mode-group label {
+  padding: 8px 18px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--sp-muted);
+  font-weight: 400;
+  user-select: none;
+  transition: background 0.12s, color 0.12s;
+}
+.mode-group input:checked + label {
+  background: var(--sp-accent);
+  color: #fff;
+  font-weight: 500;
+}
+
+/* ── Buttons ────────────────────────────────────────── */
+.btn {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  transition: opacity 0.12s;
+}
+.btn-primary { background: var(--sp-accent); color: #fff; }
+.btn-primary:hover { opacity: 0.85; }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-sm { padding: 6px 14px; font-size: 13px; border-radius: 8px; }
+.btn-outline {
+  background: transparent;
+  border: 0.5px solid var(--sp-accent);
+  color: var(--sp-accent);
+  border-radius: 8px;
+}
+.btn-outline:hover { opacity: 0.85; }
+.btn-danger {
+  background: transparent;
+  border: 0.5px solid var(--sp-neg);
+  color: var(--sp-neg-text);
+  border-radius: 8px;
+}
+.btn-danger:hover { opacity: 0.85; }
+
+/* ── Status / Loading ───────────────────────────────── */
+#status { text-align: center; padding: 56px 20px; color: var(--sp-hint); font-size: 14px; }
+
+.dots { display: inline-flex; gap: 6px; margin-bottom: 14px; }
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--sp-accent);
+  animation: bounce 0.9s ease-in-out infinite;
+}
+.dot:nth-child(2) { animation-delay: 0.15s; }
+.dot:nth-child(3) { animation-delay: 0.30s; }
+@keyframes bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40%           { transform: translateY(-7px); opacity: 1; }
+}
+
+/* ── Error ──────────────────────────────────────────── */
+.error-box {
+  background: var(--sp-neg-bg);
+  border: 0.5px solid var(--sp-border);
+  border-left: 3px solid var(--sp-neg);
+  border-radius: 0 10px 10px 0;
+  padding: 14px 16px;
+  color: var(--sp-neg-text);
+  font-size: 13px;
+  margin: 20px 0;
+  text-align: left;
+}
+
+/* ── Product subtitle ───────────────────────────────── */
+.product-subtitle {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--sp-hint);
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ── Results grid ───────────────────────────────────── */
+.results-grid { display: flex; flex-direction: column; gap: 12px; }
+
+/* ── Cards ──────────────────────────────────────────── */
+.card {
+  background: var(--sp-surface);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.card.hidden { display: none; }
+.card.page-hidden { display: none; }
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+/* ── Badges ─────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Platform */
+.badge-reddit      { background: var(--sp-neg-bg);           color: var(--sp-neg-text); }
+.badge-wordpress   { background: rgba(74,111,165,0.13);      color: var(--sp-accent);   }
+.badge-shopify     { background: var(--sp-pos-bg);           color: var(--sp-pos-text); }
+.badge-web         { background: var(--sp-neu-bg);           color: var(--sp-neu-text); }
+.badge-forum       { background: var(--sp-neu-bg);           color: var(--sp-neu-text); }
+.badge-hackernews  { background: #FFF0E6;                    color: #7A3B10; }
+.badge-appstore    { background: rgba(61,94,148,0.10);       color: var(--sp-accent);   }
+
+/* Intent */
+.badge-complaint              { background: var(--sp-neg-bg);      color: var(--sp-neg-text); }
+.badge-support_query          { background: var(--sp-neu-bg);      color: var(--sp-neu-text); }
+.badge-recommendation_request { background: var(--sp-pos-bg);      color: var(--sp-pos-text); }
+.badge-feature_comparison     { background: rgba(74,111,165,0.12); color: var(--sp-accent);   }
+.badge-general_discussion     { background: var(--sp-surface2);    color: var(--sp-muted);
+                                 border: 0.5px solid var(--sp-border); }
+
+/* Open / unresolved */
+.badge-open {
+  background: var(--sp-neu-bg);
+  color: var(--sp-neu-text);
+  border: 0.5px solid var(--sp-border);
+}
+
+/* ── Subreddit / plugin pills ───────────────────────── */
+.subreddit-pill {
+  font-size: 11px;
+  color: var(--sp-accent);
+  background: var(--sp-surface2);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 20px;
+  padding: 2px 9px;
+  font-weight: 500;
+}
+
+/* ── Score bar ──────────────────────────────────────── */
+.score-bar-wrap { margin: 8px 0 10px; }
+.score-bar {
+  height: 5px;
+  border-radius: 20px;
+  background: var(--sp-surface2);
+  overflow: hidden;
+}
+.score-bar-fill { height: 100%; border-radius: 20px; transition: width 0.3s; }
+.score-high { background: var(--sp-pos); }
+.score-med  { background: var(--sp-neu); }
+.score-low  { background: var(--sp-neg); }
+
+.score-label { font-size: 11px; color: var(--sp-hint); letter-spacing: 0.02em; }
+
+/* ── Card content ───────────────────────────────────── */
+.card-title { font-size: 14px; font-weight: 500; margin-bottom: 5px; }
+.card-title a { color: var(--sp-text); text-decoration: none; }
+.card-title a:hover { color: var(--sp-accent); text-decoration: underline; }
+
+.engagement {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--sp-hint);
+  margin: 5px 0;
+  flex-wrap: wrap;
+}
+.engagement span { display: flex; align-items: center; gap: 3px; }
+
+.summary {
+  font-size: 13px;
+  color: var(--sp-muted);
+  margin: 8px 0;
+  font-style: italic;
+}
+
+/* ── Response section ───────────────────────────────── */
+.response-section { margin-top: 12px; }
+.response-textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 10px 12px;
+  font-size: 13px;
+  background: var(--sp-surface2);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 10px;
+  resize: vertical;
+  font-family: inherit;
+  color: var(--sp-text);
+  line-height: 1.6;
+}
+.response-actions { display: flex; gap: 8px; margin-top: 8px; }
+
+/* ── Tracking bar ───────────────────────────────────── */
+.tracking-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--sp-border);
+  flex-wrap: wrap;
+}
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.status-dot.pending    { background: var(--sp-hint); }
+.status-dot.responded  { background: var(--sp-pos); }
+.status-dot.dismissed  { background: var(--sp-neg); }
+.track-label { font-size: 12px; color: var(--sp-hint); margin-right: 4px; }
+.track-btn {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  border: 0.5px solid var(--sp-border);
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.12s;
+  background: var(--sp-surface2);
+  color: var(--sp-muted);
+}
+.track-btn:hover { opacity: 0.8; }
+.track-btn.active-responded {
+  background: var(--sp-pos-bg);
+  color: var(--sp-pos-text);
+  border-color: var(--sp-pos);
+}
+.track-btn.active-dismissed {
+  background: var(--sp-neg-bg);
+  color: var(--sp-neg-text);
+  border-color: var(--sp-neg);
+}
+.track-notes-btn {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--sp-hint);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 2px 6px;
+}
+.track-notes-btn:hover { color: var(--sp-accent); }
+.tracking-notes {
+  margin-top: 8px;
+  display: none;
+}
+.tracking-notes textarea {
+  min-height: 56px;
+  font-size: 12px;
+  resize: vertical;
+}
+.tracking-notes .note-save {
+  margin-top: 6px;
+  font-size: 11px;
+  padding: 3px 10px;
+}
+
+/* ── Empty state ────────────────────────────────────── */
+.empty-state { text-align: center; padding: 56px 20px; color: var(--sp-hint); }
+.empty-state svg {
+  width: 52px; height: 52px;
+  margin-bottom: 14px;
+  opacity: 0.35;
+  stroke: var(--sp-hint);
+}
+
+/* ── Keyword tag input ──────────────────────────────── */
+.keyword-row { margin-top: 14px; }
+.keyword-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--sp-hint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.keyword-label strong {
+  color: var(--sp-muted);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+
+.tag-input-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  min-height: 38px;
+  padding: 6px 10px;
+  background: var(--sp-surface2);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 10px;
+  cursor: text;
+  transition: border-color 0.12s;
+}
+.tag-input-wrap:focus-within { border-color: var(--sp-accent); }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--sp-surface);
+  color: var(--sp-accent);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 20px;
+  padding: 2px 9px 2px 11px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.tag-remove {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--sp-hint);
+  font-size: 13px;
+  line-height: 1;
+  padding: 0;
+  opacity: 0.8;
+}
+.tag-remove:hover { opacity: 1; color: var(--sp-neg-text); }
+.tag-input {
+  border: none;
+  outline: none;
+  font-size: 13px;
+  min-width: 140px;
+  flex: 1;
+  color: var(--sp-text);
+  background: transparent;
+  font-family: inherit;
+}
+.tag-input::placeholder { color: var(--sp-hint); }
+
+.keyword-hint { font-size: 12px; color: var(--sp-hint); margin-top: 5px; }
+
+/* ── Suggest chips tray ─────────────────────────────── */
+.suggest-chip {
+  background: var(--sp-surface2);
+  color: var(--sp-accent);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.12s;
+}
+.suggest-chip:hover { opacity: 0.8; }
+.suggest-chip:disabled { opacity: 0.4; cursor: default; }
+
+/* ── Classification panel ───────────────────────────── */
+.classify-panel {
+  background: var(--sp-surface);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.classify-panel-title {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--sp-hint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 10px;
+}
+.classify-rows { display: flex; flex-direction: column; gap: 10px; }
+.classify-row { display: flex; align-items: center; gap: 10px; }
+.classify-row-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--sp-hint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  width: 76px;
+  flex-shrink: 0;
+}
+.classify-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.cf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 0.5px solid var(--sp-border);
+  font-family: inherit;
+  transition: opacity 0.12s;
+  user-select: none;
+}
+.cf-btn:hover { opacity: 0.85; }
+.cf-btn .cf-count {
+  font-size: 10px;
+  background: rgba(0,0,0,0.07);
+  border-radius: 10px;
+  padding: 0 5px;
+}
+
+/* Intent filter buttons */
+.cf-all       { background: var(--sp-neu-bg);  color: var(--sp-neu-text); }
+.cf-all.active { background: var(--sp-text);   color: #fff; border-color: var(--sp-text); }
+
+.cf-complaint       { background: var(--sp-neg-bg);  color: var(--sp-neg-text); }
+.cf-complaint.active { background: var(--sp-neg);    color: #fff; border-color: var(--sp-neg); }
+
+.cf-support_query       { background: var(--sp-neu-bg);  color: var(--sp-neu-text); }
+.cf-support_query.active { background: var(--sp-neu-text); color: #fff; border-color: var(--sp-neu-text); }
+
+.cf-recommendation_request       { background: var(--sp-pos-bg);  color: var(--sp-pos-text); }
+.cf-recommendation_request.active { background: var(--sp-pos);    color: #fff; border-color: var(--sp-pos); }
+
+.cf-feature_comparison       { background: rgba(74,111,165,0.12); color: var(--sp-accent); }
+.cf-feature_comparison.active { background: var(--sp-accent); color: #fff; border-color: var(--sp-accent); }
+
+.cf-general_discussion       { background: var(--sp-surface2); color: var(--sp-muted); }
+.cf-general_discussion.active { background: var(--sp-muted);   color: #fff; border-color: var(--sp-muted); }
+
+/* Platform filter buttons */
+.cf-reddit       { background: var(--sp-neg-bg);  color: var(--sp-neg-text); }
+.cf-reddit.active { background: var(--sp-neg);    color: #fff; border-color: var(--sp-neg); }
+
+.cf-wordpress       { background: rgba(74,111,165,0.12); color: var(--sp-accent); }
+.cf-wordpress.active { background: var(--sp-accent); color: #fff; border-color: var(--sp-accent); }
+
+.cf-shopify       { background: var(--sp-pos-bg);  color: var(--sp-pos-text); }
+.cf-shopify.active { background: var(--sp-pos);    color: #fff; border-color: var(--sp-pos); }
+
+.cf-web       { background: var(--sp-neu-bg);  color: var(--sp-neu-text); }
+.cf-web.active { background: var(--sp-neu-text); color: #fff; border-color: var(--sp-neu-text); }
+
+.cf-hackernews       { background: #FFF0E6; color: #7A3B10; }
+.cf-hackernews.active { background: #D96B1A; color: #fff; border-color: #D96B1A; }
+
+.cf-appstore       { background: rgba(61,94,148,0.10); color: var(--sp-accent); }
+.cf-appstore.active { background: var(--sp-accent); color: #fff; border-color: var(--sp-accent); }
+
+/* Status filter buttons */
+.cf-pending       { background: var(--sp-neu-bg); color: var(--sp-hint); }
+.cf-pending.active { background: var(--sp-hint);  color: #fff; border-color: var(--sp-hint); }
+
+.cf-responded       { background: var(--sp-pos-bg); color: var(--sp-pos-text); }
+.cf-responded.active { background: var(--sp-pos);   color: #fff; border-color: var(--sp-pos); }
+
+.cf-dismissed       { background: var(--sp-neg-bg); color: var(--sp-neg-text); }
+.cf-dismissed.active { background: var(--sp-neg);   color: #fff; border-color: var(--sp-neg); }
+
+.classify-divider { width: 0.5px; background: var(--sp-border); height: 18px; margin: 0 4px; }
+
+/* ── Meta row ───────────────────────────────────────── */
+.meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+
+/* ── Monitor panel ──────────────────────────────────── */
+.monitor-panel {
+  background: var(--sp-surface);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 14px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.monitor-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+.monitor-header:hover { background: var(--sp-surface2); }
+.monitor-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sp-text);
+  flex: 1;
+}
+.monitor-status-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+.monitor-status-badge.active { background: var(--sp-pos-bg); color: var(--sp-pos-text); }
+.monitor-status-badge.inactive { background: var(--sp-neu-bg); color: var(--sp-hint); }
+.monitor-chevron {
+  font-size: 12px;
+  color: var(--sp-hint);
+  transition: transform 0.2s;
+}
+.monitor-chevron.open { transform: rotate(180deg); }
+
+.monitor-body {
+  display: none;
+  padding: 0 16px 16px;
+  border-top: 0.5px solid var(--sp-border);
+}
+.monitor-body.open { display: block; }
+
+.monitor-status-row {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--sp-hint);
+  margin: 10px 0 14px;
+  flex-wrap: wrap;
+}
+.monitor-status-row span { display: flex; align-items: center; gap: 4px; }
+
+.monitor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.monitor-form label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--sp-hint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 3px;
+  display: block;
+}
+.monitor-form input,
+.monitor-form select {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--sp-surface2);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--sp-text);
+}
+.monitor-form input:focus,
+.monitor-form select:focus { outline: none; border-color: var(--sp-accent); }
+.monitor-form input::placeholder { color: var(--sp-hint); }
+
+.monitor-actions { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+
+.alert-list { margin-top: 14px; }
+.alert-list-title {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--sp-hint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.alert-item {
+  background: var(--sp-surface2);
+  border: 0.5px solid var(--sp-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.alert-item-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.alert-item-time { font-size: 11px; color: var(--sp-hint); }
+.alert-item-count {
+  font-size: 11px;
+  background: var(--sp-pos-bg);
+  color: var(--sp-pos-text);
+  border-radius: 20px;
+  padding: 1px 7px;
+  font-weight: 500;
+}
+.alert-result-row {
+  font-size: 12px;
+  color: var(--sp-muted);
+  padding: 3px 0;
+  border-top: 0.5px solid var(--sp-border);
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.alert-result-row a { color: var(--sp-accent); text-decoration: none; }
+.alert-result-row a:hover { text-decoration: underline; }
+.alert-empty { font-size: 13px; color: var(--sp-hint); text-align: center; padding: 16px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container" style="display:flex;align-items:center;gap:16px;">
+    <div>
+      <h1>Social<span>Pulse</span></h1>
+      <p class="tagline">Product-aware social listening &amp; AI response generation</p>
+    </div>
+    <nav style="margin-left:auto;display:flex;gap:8px;">
+      <a href="/monitor.html" style="font-size:13px;font-weight:500;color:var(--sp-accent);background:var(--sp-surface2);border:0.5px solid var(--sp-border);border-radius:8px;padding:6px 14px;text-decoration:none;" target="_blank">&#128337; Monitor</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container" style="padding-top:24px;padding-bottom:48px;">
+
+
+  <!-- ── Input panel ── -->
+  <div class="input-section">
+    <textarea id="inputText" placeholder="Paste a product URL or description...&#10;e.g. https://www.webtoffee.com/product/order-export-woocommerce/"></textarea>
+
+    <div class="keyword-row">
+      <div class="keyword-label"><strong>Search keywords</strong> <span>— optional, added on top of AI-generated queries</span></div>
+      <div class="tag-input-wrap" id="tagWrap" onclick="document.getElementById('tagInput').focus()">
+        <input id="tagInput" class="tag-input" type="text"
+               placeholder="Type a keyword and press Enter or comma…"
+               onkeydown="handleTagKey(event)"
+               oninput="handleTagInput(event)" />
+      </div>
+      <div class="keyword-hint">e.g. "scheduled export", "csv formatting", "order archive" &nbsp;·&nbsp;
+        <a href="#" id="suggestBtn" onclick="suggestKeywords(event)" style="color:var(--sp-accent);text-decoration:none;font-weight:500;cursor:pointer;">✦ Suggest keywords with AI</a>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="mode-group">
+        <input type="radio" name="mode" id="modeQuick" value="quick" checked />
+        <label for="modeQuick">Quick</label>
+        <input type="radio" name="mode" id="modeDeep" value="deep" />
+        <label for="modeDeep">Deep</label>
+      </div>
+      <button class="btn btn-primary" id="analyzeBtn" onclick="analyze()">Analyze</button>
+    </div>
+  </div>
+
+  <div id="status">
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <p>Enter a product URL or description above to begin.</p>
+    </div>
+  </div>
+
+  <div id="results" style="display:none;">
+    <p class="product-subtitle" id="productName"></p>
+    <div id="classifyPanel" class="classify-panel" style="display:none;"></div>
+    <div class="results-grid" id="resultsGrid"></div>
+  </div>
+</div>
+
+<script>
+const DEMO_MODE = false;
+const API_BASE = 'http://localhost:5000';
+
+let currentProduct = null;
+let _tags = [];
+let _activeIntent = 'all';
+let _activePlatform = 'all';
+let _activeStatus = 'all';
+
+function getMode() {
+  return document.querySelector('input[name="mode"]:checked').value;
+}
+
+// ── Keyword tag input ──────────────────────────────────────────
+function handleTagKey(e) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    addTag(e.target.value);
+  } else if (e.key === 'Backspace' && e.target.value === '' && _tags.length) {
+    removeTag(_tags.length - 1);
+  }
+}
+
+function handleTagInput(e) {
+  if (e.target.value.includes(',')) {
+    e.target.value.split(',').forEach(t => addTag(t));
+    e.target.value = '';
+  }
+}
+
+function addTag(raw) {
+  const val = raw.trim().toLowerCase().replace(/,/g, '');
+  if (!val || _tags.includes(val)) {
+    document.getElementById('tagInput').value = '';
+    return;
+  }
+  _tags.push(val);
+  renderTags();
+  document.getElementById('tagInput').value = '';
+}
+
+function removeTag(idx) {
+  _tags.splice(idx, 1);
+  renderTags();
+}
+
+function renderTags() {
+  const wrap = document.getElementById('tagWrap');
+  const input = document.getElementById('tagInput');
+  wrap.querySelectorAll('.tag').forEach(el => el.remove());
+  _tags.forEach((tag, i) => {
+    const pill = document.createElement('span');
+    pill.className = 'tag';
+    pill.innerHTML = `${tag}<button class="tag-remove" onclick="removeTag(${i})" title="Remove">&#x2715;</button>`;
+    wrap.insertBefore(pill, input);
+  });
+}
+
+function setLoading(loading) {
+  const btn = document.getElementById('analyzeBtn');
+  const status = document.getElementById('status');
+  const results = document.getElementById('results');
+  btn.disabled = loading;
+  btn.textContent = loading ? 'Loading…' : 'Analyze';
+  if (loading) {
+    results.style.display = 'none';
+    const kwNote = _tags.length ? ` <span style="color:var(--sp-accent);font-size:13px;">(+${_tags.length} keyword${_tags.length > 1 ? 's' : ''})</span>` : '';
+    status.innerHTML = `<div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><p>Searching Reddit, WordPress.org, Shopify, HackerNews, App Store…${kwNote}</p>`;
+    status.style.display = 'block';
+  }
+}
+
+function showError(msg) {
+  const status = document.getElementById('status');
+  status.innerHTML = `<div class="error-box">${msg}<br><br><button class="btn btn-outline btn-sm" onclick="analyze()">Retry</button></div>`;
+  status.style.display = 'block';
+}
+
+async function analyze() {
+  const input = document.getElementById('inputText').value.trim();
+  if (!input) { alert('Please enter a product URL or description.'); return; }
+
+  // Open tab NOW — must happen synchronously from user gesture before any await
+  localStorage.removeItem('sp_results');
+  const resultsTab = window.open('results.html?loading=1', '_blank');
+
+  setLoading(true);
+
+  try {
+    let data;
+    if (DEMO_MODE) {
+      const r = await fetch('../demo/demo_cache.json');
+      data = await r.json();
+    } else {
+      const r = await fetch(`${API_BASE}/analyze`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({input, mode: getMode(), keywords: _tags}),
+      });
+      if (!r.ok) { const e = await r.json(); throw new Error(e.error || 'Server error'); }
+      data = await r.json();
+    }
+
+    currentProduct = data.product;
+    // Write to localStorage — results.html polls for this
+    localStorage.setItem('sp_results', JSON.stringify(data));
+    document.getElementById('status').innerHTML = `<div style="text-align:center;padding:40px 20px;color:var(--sp-hint);">&#10003; Results opened in a new tab.</div>`;
+    document.getElementById('status').style.display = 'block';
+  } catch (err) {
+    if (resultsTab) resultsTab.close();
+    showError(`Error: ${err.message}`);
+  } finally {
+    setLoading(false);
+    document.getElementById('analyzeBtn').disabled = false;
+    document.getElementById('analyzeBtn').textContent = 'Analyze';
+  }
+}
+
+async function suggestKeywords(e) {
+  e.preventDefault();
+  const btn = document.getElementById('suggestBtn');
+  const input = document.getElementById('inputText');
+  if (!input || !input.value.trim()) {
+    btn.textContent = '⚠ Enter a product first';
+    setTimeout(() => { btn.innerHTML = '✦ Suggest keywords with AI'; }, 2000);
+    return;
+  }
+  btn.textContent = 'Thinking…';
+  btn.style.pointerEvents = 'none';
+  try {
+    const resp = await fetch(`${API_BASE}/suggest-keywords`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        input: input.value.trim(),
+        product: window.currentProduct || null,
+      }),
+    });
+    const data = await resp.json();
+    const suggestions = (data.keywords || []).filter(k => k && !_tags.includes(k));
+    if (suggestions.length === 0) {
+      btn.textContent = 'No new suggestions';
+      setTimeout(() => { btn.innerHTML = '✦ Suggest keywords with AI'; btn.style.pointerEvents = ''; }, 2000);
+      return;
+    }
+    let tray = document.getElementById('suggest-tray');
+    if (!tray) {
+      tray = document.createElement('div');
+      tray.id = 'suggest-tray';
+      tray.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;';
+      document.getElementById('suggestBtn').closest('.keyword-row').appendChild(tray);
+    }
+    tray.innerHTML = '<span style="font-size:12px;color:var(--sp-hint);align-self:center;">Click to add:</span> ' +
+      suggestions.map(k =>
+        `<button class="suggest-chip" onclick="addSuggestion('${k.replace(/'/g,"\\'")}',this)">${k}</button>`
+      ).join('');
+    btn.innerHTML = '✦ Suggest keywords with AI';
+    btn.style.pointerEvents = '';
+  } catch (err) {
+    btn.innerHTML = '✦ Suggest keywords with AI';
+    btn.style.pointerEvents = '';
+  }
+}
+
+function addSuggestion(kw, el) {
+  addTag(kw);
+  el.disabled = true;
+  el.style.opacity = '0.4';
+}
+
+function scoreClass(score) {
+  if (score >= 0.65) return 'score-high';
+  if (score >= 0.4) return 'score-med';
+  return 'score-low';
+}
+
+function engagementHtml(eng) {
+  const parts = [];
+  if (eng.upvotes > 0) parts.push(`<span>&#9650; ${eng.upvotes.toLocaleString()} upvotes</span>`);
+  if (eng.comments > 0) parts.push(`<span>&#128172; ${eng.comments.toLocaleString()} comments</span>`);
+  if (eng.views > 0) parts.push(`<span>&#128065; ${eng.views.toLocaleString()} views</span>`);
+  if (!parts.length) return '';
+  return `<div class="engagement">${parts.join('')}</div>`;
+}
+
+// ── Response tracking (localStorage) ─────────────────────────
+function _trackKey(url) { return 'sp_track_' + btoa(encodeURIComponent(url)).slice(0, 40); }
+
+function loadTracking(url) {
+  try { return JSON.parse(localStorage.getItem(_trackKey(url))) || {status:'pending', note:''}; }
+  catch { return {status:'pending', note:''}; }
+}
+
+function saveTracking(url, data) {
+  try { localStorage.setItem(_trackKey(url), JSON.stringify(data)); } catch {}
+}
+
+function getTrackingStatus(url) { return loadTracking(url).status; }
+
+function trackSet(idx, status) {
+  const r = window._results[idx];
+  const data = loadTracking(r.url);
+  data.status = status;
+  saveTracking(r.url, data);
+  _refreshTrackingBar(idx, status);
+  applyAllFilters();
+}
+
+function _refreshTrackingBar(idx, status) {
+  const dot = document.getElementById(`tdot-${idx}`);
+  const btnR = document.getElementById(`tbtn-r-${idx}`);
+  const btnD = document.getElementById(`tbtn-d-${idx}`);
+  if (!dot) return;
+  dot.className = `status-dot ${status}`;
+  btnR.className = `track-btn${status === 'responded' ? ' active-responded' : ''}`;
+  btnD.className = `track-btn${status === 'dismissed' ? ' active-dismissed' : ''}`;
+}
+
+function toggleNotes(idx) {
+  const el = document.getElementById(`tnotes-${idx}`);
+  if (!el) return;
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function saveNote(idx) {
+  const r = window._results[idx];
+  const ta = document.getElementById(`tnote-text-${idx}`);
+  if (!ta) return;
+  const data = loadTracking(r.url);
+  data.note = ta.value;
+  saveTracking(r.url, data);
+  const btn = document.getElementById(`tnote-save-${idx}`);
+  if (btn) { btn.textContent = 'Saved!'; setTimeout(() => { btn.textContent = 'Save note'; }, 1500); }
+}
+
+// ── Classification panel ──────────────────────────────────────
+const INTENT_LABELS = {
+  support_query: 'Support Query',
+  recommendation_request: 'Recommendation',
+  complaint: 'Complaint',
+  feature_comparison: 'Comparison',
+  general_discussion: 'Discussion',
+};
+
+function buildClassifyPanel(results) {
+  const panel = document.getElementById('classifyPanel');
+  if (!results || results.length === 0) { panel.style.display = 'none'; return; }
+
+  const intentCounts = {};
+  const platformCounts = {};
+  const statusCounts = {pending: 0, responded: 0, dismissed: 0};
+  results.forEach(r => {
+    const intent = r.intent || 'general_discussion';
+    const platform = r.platform || 'web';
+    intentCounts[intent] = (intentCounts[intent] || 0) + 1;
+    platformCounts[platform] = (platformCounts[platform] || 0) + 1;
+    const s = getTrackingStatus(r.url);
+    statusCounts[s] = (statusCounts[s] || 0) + 1;
+  });
+
+  let intentBtns = `<button class="cf-btn cf-all active" data-intent="all" onclick="applyFilter('intent','all')">All <span class="cf-count">${results.length}</span></button>`;
+  Object.entries(intentCounts).sort((a,b)=>b[1]-a[1]).forEach(([intent, count]) => {
+    const label = INTENT_LABELS[intent] || intent.replace(/_/g,' ');
+    intentBtns += `<button class="cf-btn cf-${intent}" data-intent="${intent}" onclick="applyFilter('intent','${intent}')">${label} <span class="cf-count">${count}</span></button>`;
+  });
+
+  let platBtns = `<button class="cf-btn cf-all active" data-platform="all" onclick="applyFilter('platform','all')">All <span class="cf-count">${results.length}</span></button>`;
+  Object.entries(platformCounts).sort((a,b)=>b[1]-a[1]).forEach(([platform, count]) => {
+    platBtns += `<button class="cf-btn cf-${platform}" data-platform="${platform}" onclick="applyFilter('platform','${platform}')">${platform.charAt(0).toUpperCase()+platform.slice(1)} <span class="cf-count">${count}</span></button>`;
+  });
+
+  let statusBtns = `<button class="cf-btn cf-all active" data-status="all" onclick="applyFilter('status','all')">All <span class="cf-count">${results.length}</span></button>`;
+  [['pending','Pending'],['responded','Responded'],['dismissed','Dismissed']].forEach(([s,label]) => {
+    if (statusCounts[s] > 0)
+      statusBtns += `<button class="cf-btn cf-${s}" data-status="${s}" onclick="applyFilter('status','${s}')">${label} <span class="cf-count">${statusCounts[s]}</span></button>`;
+  });
+
+  panel.innerHTML = `
+    <div class="classify-panel-title">Filter Results</div>
+    <div class="classify-rows">
+      <div class="classify-row">
+        <div class="classify-row-label">By intent</div>
+        <div class="classify-filters" id="intentFilters">${intentBtns}</div>
+      </div>
+      <div class="classify-row">
+        <div class="classify-row-label">By source</div>
+        <div class="classify-filters" id="platformFilters">${platBtns}</div>
+      </div>
+      <div class="classify-row">
+        <div class="classify-row-label">By status</div>
+        <div class="classify-filters" id="statusFilters">${statusBtns}</div>
+      </div>
+    </div>`;
+  panel.style.display = 'block';
+
+  _activeIntent = 'all';
+  _activePlatform = 'all';
+  _activeStatus = 'all';
+}
+
+function applyFilter(dimension, value) {
+  if (dimension === 'intent') {
+    _activeIntent = value;
+    document.querySelectorAll('#intentFilters .cf-btn').forEach(b => b.classList.toggle('active', b.dataset.intent === value));
+  } else if (dimension === 'platform') {
+    _activePlatform = value;
+    document.querySelectorAll('#platformFilters .cf-btn').forEach(b => b.classList.toggle('active', b.dataset.platform === value));
+  } else if (dimension === 'status') {
+    _activeStatus = value;
+    document.querySelectorAll('#statusFilters .cf-btn').forEach(b => b.classList.toggle('active', b.dataset.status === value));
+  }
+  applyAllFilters();
+}
+
+function applyAllFilters() {
+  if (!window._results) return;
+  window._results.forEach((r, idx) => {
+    const card = document.getElementById(`card-${idx}`);
+    if (!card || card.classList.contains('page-hidden')) return;
+    const intentMatch = _activeIntent === 'all' || (r.intent || 'general_discussion') === _activeIntent;
+    const platMatch = _activePlatform === 'all' || (r.platform || 'web') === _activePlatform;
+    const sMatch = _activeStatus === 'all' || getTrackingStatus(r.url) === _activeStatus;
+    card.classList.toggle('hidden', !(intentMatch && platMatch && sMatch));
+  });
+}
+
+function renderResults(product, results) {
+  document.getElementById('status').style.display = 'none';
+  const res = document.getElementById('results');
+  res.style.display = 'block';
+  document.getElementById('productName').textContent = product.name ? `Results for: ${product.name}` : 'Results';
+
+  const grid = document.getElementById('resultsGrid');
+  grid.innerHTML = '';
+
+  if (!results || results.length === 0) {
+    grid.innerHTML = '<p style="color:var(--sp-hint);text-align:center;padding:40px 0;">No results found. Try a different product or switch to Deep mode.</p>';
+    return;
+  }
+
+  const PAGE_SIZE = 10;
+
+  function makeCard(r, idx, hidden) {
+    const card = document.createElement('div');
+    card.className = 'card' + (hidden ? ' page-hidden' : '');
+    card.id = `card-${idx}`;
+    card.dataset.platform = r.platform || 'web';
+    card.dataset.intent = r.intent || 'general_discussion';
+
+    const platform = r.platform || 'web';
+    const score = r.score || 0;
+    const pct = Math.round(score * 100);
+    const sc = scoreClass(score);
+    const intent = r.intent || 'general_discussion';
+    const subredditPill = (r.subreddit && platform === 'reddit')
+      ? `<span class="subreddit-pill">r/${r.subreddit}</span>` : '';
+    const wpPill = (platform === 'wordpress' && r.metadata && r.metadata.plugin_slug)
+      ? `<span class="subreddit-pill">${r.metadata.plugin_slug}</span>` : '';
+    const resolvedBadge = r.metadata && (
+      (platform === 'wordpress' && r.metadata.resolved === false) ||
+      (platform === 'shopify' && r.metadata.solved === false)
+    ) ? `<span class="badge badge-open">open</span>` : '';
+    const intentLabel = intent.replace(/_/g, ' ');
+
+    const tracking = loadTracking(r.url);
+    const tStatus = tracking.status || 'pending';
+    const tNote = (tracking.note || '').replace(/"/g, '&quot;');
+
+    card.innerHTML = `
+      <div class="card-header">
+        <span class="badge badge-${platform}">${platform}</span>
+        <span class="badge badge-${intent}">${intentLabel}</span>
+        ${resolvedBadge}
+        ${subredditPill}${wpPill}
+        <span class="score-label" style="margin-left:auto;">Score: ${score.toFixed(2)}</span>
+      </div>
+      <div class="score-bar-wrap">
+        <div class="score-bar"><div class="score-bar-fill ${sc}" style="width:${pct}%"></div></div>
+      </div>
+      <div class="card-title"><a href="${r.url}" target="_blank" rel="noopener">${r.title || r.url}</a></div>
+      ${engagementHtml(r.engagement || {})}
+      ${r.summary ? `<p class="summary">${r.summary}</p>` : ''}
+      <div class="response-section">
+        <button class="btn btn-outline btn-sm" onclick="generateResponse(${idx})">Generate Response</button>
+        <div id="resp-area-${idx}" style="display:none;margin-top:10px;">
+          <textarea class="response-textarea" id="resp-text-${idx}" readonly></textarea>
+          <div class="response-actions">
+            <button class="btn btn-outline btn-sm" onclick="copyResponse(${idx})">Copy</button>
+          </div>
+        </div>
+      </div>
+      <div class="tracking-bar">
+        <span class="status-dot ${tStatus}" id="tdot-${idx}"></span>
+        <span class="track-label">Status:</span>
+        <button id="tbtn-r-${idx}" class="track-btn${tStatus==='responded'?' active-responded':''}" onclick="trackSet(${idx},'responded')">&#10003; Responded</button>
+        <button id="tbtn-d-${idx}" class="track-btn${tStatus==='dismissed'?' active-dismissed':''}" onclick="trackSet(${idx},'dismissed')">&#x2715; Dismiss</button>
+        ${tStatus !== 'pending' ? `<button class="track-btn" onclick="trackSet(${idx},'pending')" style="opacity:0.6;">&#x21A9; Reset</button>` : ''}
+        <button class="track-notes-btn" onclick="toggleNotes(${idx})">&#128221; Notes</button>
+      </div>
+      <div class="tracking-notes" id="tnotes-${idx}">
+        <textarea class="response-textarea" id="tnote-text-${idx}" placeholder="Add a private note…" style="min-height:56px;">${tNote}</textarea>
+        <button class="btn btn-outline btn-sm note-save" id="tnote-save-${idx}" onclick="saveNote(${idx})">Save note</button>
+      </div>
+    `;
+    return card;
+  }
+
+  results.forEach((r, idx) => {
+    grid.appendChild(makeCard(r, idx, idx >= PAGE_SIZE));
+  });
+
+  const existing = document.getElementById('show-more-btn');
+  if (existing) existing.remove();
+  if (results.length > PAGE_SIZE) {
+    const btn = document.createElement('button');
+    btn.id = 'show-more-btn';
+    btn.className = 'btn btn-outline';
+    btn.style.cssText = 'display:block;margin:20px auto 8px;min-width:200px;';
+    btn.textContent = `Show ${results.length - PAGE_SIZE} more results`;
+    btn.onclick = function() {
+      grid.querySelectorAll('.card.page-hidden').forEach(c => c.classList.remove('page-hidden'));
+      btn.remove();
+      applyAllFilters();
+    };
+    grid.after(btn);
+  }
+
+  window._results = results;
+  buildClassifyPanel(results);
+}
+
+async function generateResponse(idx) {
+  const result = window._results[idx];
+  const btn = document.querySelector(`#card-${idx} .response-section .btn-outline`);
+  const area = document.getElementById(`resp-area-${idx}`);
+  const txt = document.getElementById(`resp-text-${idx}`);
+
+  btn.disabled = true;
+  btn.textContent = 'Generating…';
+
+  try {
+    const r = await fetch(`${API_BASE}/respond`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({result, product: currentProduct}),
+    });
+    const data = await r.json();
+    if (data.response_draft) {
+      txt.value = data.response_draft;
+    } else if (data.error) {
+      txt.value = `Error: ${data.message || JSON.stringify(data.error)}`;
+    } else {
+      txt.value = 'No response generated.';
+    }
+    area.style.display = 'block';
+    btn.textContent = 'Regenerate';
+  } catch (err) {
+    txt.value = `Error: ${err.message}`;
+    area.style.display = 'block';
+    btn.textContent = 'Retry';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function copyResponse(idx) {
+  const txt = document.getElementById(`resp-text-${idx}`);
+  txt.select();
+  document.execCommand('copy');
+  const btn = document.querySelector(`#card-${idx} .response-actions .btn`);
+  const original = btn.textContent;
+  btn.textContent = 'Copied!';
+  setTimeout(() => { btn.textContent = original; }, 2000);
+}
+
+// Monitor moved to /monitor.html
+</script>
+</body>
+</html>

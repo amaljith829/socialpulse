@@ -1,0 +1,10 @@
+anthropic
+flask
+flask-cors
+ddgs
+feedparser
+requests
+python-dotenv
+google-api-python-client
+praw
+apscheduler
